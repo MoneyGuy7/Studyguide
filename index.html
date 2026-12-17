@@ -1,0 +1,418 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Showdown</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff6dc;font:17px/1.45 "Avenir Next","Trebuchet MS",sans-serif;background:#1b1140 repeating-conic-gradient(from 0deg at 50% 0,#27175a 0 6deg,#1b1140 6deg 12deg) fixed}
+main{max-width:820px;margin:auto;padding:16px}
+h1{font:700 clamp(2.2rem,9vw,4rem)/1 "Didot","Bodoni 72",Georgia,serif;text-align:center;color:#ffcc4d;text-shadow:3px 3px 0 #d6336c,6px 6px 0 #0b0624;margin:20px 0}
+nav,.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+button,select,input{font:inherit;font-weight:700;padding:11px 18px;border-radius:12px;border:2px solid #ffcc4d;background:#1b1140;color:#fff6dc}
+button{cursor:pointer;box-shadow:0 5px 0 #0b0624}button:active{transform:translateY(4px);box-shadow:none}
+button.on{background:#ffcc4d;color:#1b1140}
+.q{white-space:pre-line}input.ans{width:100%;background:#fff;color:#1b1140}svg{display:block;margin:auto;max-width:100%}
+.box{background:#fff6dc;color:#1b1140;padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 8px 0 #0b0624}
+.q{font-size:1.35rem;font-weight:700;text-align:center}
+summary{cursor:pointer;font-weight:700}
+.flip{width:100%;min-height:250px;font-size:1.4rem;border:6px double #d6336c;background:#fff6dc;color:#1b1140}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opts button{border:0;min-height:110px;text-align:left;color:#fff}
+.o0{background:#c92a4b!important}.o1{background:#1864ab!important}.o2{background:#8f5b00!important}.o3{background:#22733a!important}
+.dim{opacity:.3}.right{outline:5px solid #fff}
+#bar{height:12px;border-radius:9px;background:#ffcc4d}
+li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-weight:700}ol{padding:0;list-style-position:inside}
+@media(max-width:540px){.opts{grid-template-columns:1fr}}
+</style></head><body><main><h1>Study Showdown</h1>
+<div class="row"><button data-s="all">All subjects</button><button data-s="history">1920s history</button><button data-s="reading">Reading skills</button><button data-s="math">Math: probability</button></div><nav><button data-m="guide">Study guide</button><button data-m="cards">Flashcards</button><button data-m="solo">Solo practice</button><button data-m="multi">Play friends</button><button data-m="test">Math test</button></nav><div id="app"></div></main>
+<button id="padbtn" style="position:fixed;right:12px;bottom:12px;z-index:3">✏️ Scratch pad</button>
+<div id="pad" hidden style="position:fixed;left:0;right:0;bottom:0;height:45vh;background:#fff;border-top:4px solid #ffcc4d;z-index:2"><canvas style="width:100%;height:100%;touch-action:none;display:block"></canvas><button id="clr" style="position:absolute;left:12px;bottom:12px">Clear</button><label style="position:absolute;right:12px;top:8px;color:#1b1140"><input type="checkbox" id="auto" checked> Auto clear</label></div>
+<script>
+(()=>{const pad=document.getElementById("pad"),c=pad.querySelector("canvas"),x=c.getContext("2d");let down=false;
+const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+document.getElementById("padbtn").onclick=()=>{pad.hidden=!pad.hidden;document.body.style.paddingBottom=pad.hidden?"70px":"48vh";if(!pad.hidden&&c.width!=c.clientWidth){c.width=c.clientWidth;c.height=c.clientHeight}};
+window.wipe=()=>{if(document.getElementById("auto").checked)x.clearRect(0,0,c.width,c.height)};
+document.getElementById("clr").onclick=()=>x.clearRect(0,0,c.width,c.height);
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);x.lineWidth=3;x.lineCap="round";x.strokeStyle="#1b1140";x.beginPath();x.moveTo(...at(e))};
+c.onpointermove=e=>{if(down){x.lineTo(...at(e));x.stroke()}};
+c.onpointerup=c.onpointercancel=()=>down=false;})();
+</script><script>
+// [name, answer, reworded clue, group]
+let T=`Warren G. Harding|29th president who promised a "return to normalcy"; his time was hit by scandals and he died in office|His friends in government embarrassed him with bribery, and he never finished his term|p
+Calvin Coolidge|Quiet, honest president who took over after Harding and favored business|"Silent Cal," a vice president who moved up and helped restore trust|p
+Henry Ford|Used the moving assembly line to make the Model T cheap|He brought the work to the workers so families could afford a car|p
+Charlie Chaplin|Silent film star famous as the "Little Tramp"|He made audiences laugh without saying a word|p
+Charles Lindbergh|First person to fly solo nonstop across the Atlantic (1927)|He became a hero after staying awake alone over the ocean for about 33 hours|p
+Al Capone|Chicago gangster who made money from illegal alcohol; jailed for tax evasion|He ran a soup kitchen but also ran a violent bootlegging business|p
+Langston Hughes|Leading poet and writer of the Harlem Renaissance|He used written words to celebrate Black life and culture|p
+Louis Armstrong|Famous jazz trumpet player and singer|His horn solos helped make jazz popular across the country|p
+Alice Paul|Suffragist leader who fought for women's right to vote|She picketed the White House and went on hunger strike for the ballot|p
+The Roaring Twenties|Nickname for the lively, fast-changing, prosperous 1920s|A name for the whole decade's noise, money and excitement|era
+The Jazz Age|Name for the 1920s that highlights its popular new music and dancing|A nickname for the decade that comes from its soundtrack|era
+Return to Normalcy|Harding's promise to go back to calm life after World War I|A campaign idea: less turmoil, more of life as it was before the war|era
+The Harlem Renaissance|Flowering of Black art, music and writing in a New York neighborhood|A cultural rebirth centered in upper Manhattan|era
+The Noble Experiment|Nickname for Prohibition|A hopeful label for the national try at banning alcohol|era
+Federal Highway Act|1921 law giving states federal money to build a road system|Washington helped pay so drivers could travel between states more easily|law
+Teapot Dome|Scandal where a Harding official took bribes to lease government oil land|Secretary Albert Fall secretly let oil companies drill for a price|law
+Kellogg-Briand Pact|1928 agreement among nations to reject war as a way to solve disputes|Countries promised on paper not to start wars, with no real way to enforce it|law
+The Indian Citizenship Act|1924 law making Native Americans born in the U.S. citizens|It recognized the first peoples of the land as Americans by law|law
+Prohibition|Ban on making, selling and transporting alcohol|The period when the 18th Amendment kept the country legally "dry"|law
+The Volstead Act|Law that defined and enforced Prohibition|The amendment said no alcohol; this law gave it teeth|law
+Consumer economy|Economy that depends on people buying lots of goods|Factories stay busy because shoppers keep spending|econ
+Buy Now, Pay Later|Buying on credit: take the item now and pay over time|A family enjoys a radio today while still owing for it, often with interest|econ
+installment|One of the regular partial payments on a purchase|The $5 you send the store each month|econ
+consumerism|The desire and habit of buying more and more goods|An attitude that owning the newest things matters|econ
+fad|Something very popular for a short time|Everyone is crazy about it, then suddenly nobody is|econ
+oil reserve|Supply of oil kept for future use|Fuel left in the ground, saved for times such as a Navy emergency|misc
+isolationism|Policy of staying out of other countries' affairs|"Europe's problems are not our problems"|misc
+speakeasy|Secret illegal bar during Prohibition|You whisper a password at a hidden door to get a drink|misc
+G-Man|Nickname for a government agent, especially FBI|A federal lawman chasing gangsters|misc
+fundamentalist|Person who believes in a strict, literal reading of religious scripture|Someone who takes the Bible word for word|misc
+evolution|Theory that living things change over very long periods of time|The idea at the center of the Scopes Trial|misc
+flapper|Young woman who broke traditional rules of dress and behavior|Bobbed hair, short skirt, dancing the Charleston|misc
+Ku Klux Klan|Hate group that used terror against Black Americans, Jews, Catholics and immigrants|Hooded members who burned crosses; it grew again in the 1920s|misc
+The Spirit of St. Louis|Lindbergh's airplane|The single-engine machine that landed in Paris in 1927|misc
+The Tulsa Race Massacre|1921 attack by a white mob that destroyed the Black community of Greenwood|"Black Wall Street" was burned and many residents were killed|misc`.split("\n").map(l=>{const[n,a,c,g]=l.split("|");return{n,a,c,g}});
+
+// [question, answer, reworded question, wrong, wrong, wrong]
+let C=`How did the end of WWI lead to the booming 1920s?|Factories switched to consumer goods, and people were ready to spend and have fun|Why did peacetime bring a boom?|Factories closed, so people saved money and lived quietly|The government rationed goods, which raised demand for war supplies|Europe paid all Americans' bills, so no one needed to work
+How did Harding and Coolidge differ?|Harding was outgoing and had scandals; Coolidge was quiet and known for honesty|Which comparison of the two presidents is correct?|Coolidge was outgoing and had scandals; Harding was quiet and known for honesty|Harding opposed business; Coolidge wanted the government to control it|Harding took over after Coolidge died and cleaned up his scandals
+What were the pluses and minuses of Buy Now, Pay Later?|People got goods right away, but could pile up debt and pay interest|What was the trade-off of buying on credit?|People paid less overall, but had to wait to get their goods|People avoided all debt, but factories sold fewer goods|People got goods free of interest, but could never own them
+How did electric appliances help at home?|They saved time and effort on chores|What did new machines do for housework?|They removed the need for electricity bills|They made chores slower but cheaper|They were mainly used to replace radios
+How did the assembly line lower car prices?|Each worker repeated one task, so cars were built much faster and cheaper|Why could Ford charge less for a Model T?|Each worker built a whole car alone, so quality rose|Ford cut wages to almost nothing and built cars by hand|The government paid for part of every car sold
+Which amendment gave women the right to vote?|19th|Women's suffrage is which amendment?|18th|21st|20th
+Which amendment started Prohibition?|18th|Banning alcohol was which amendment?|19th|21st|16th
+Which amendment ended Prohibition?|21st|Repeal of the alcohol ban was which amendment?|18th|19th|22nd
+What problems did Prohibition cause?|Bootlegging, organized crime, violence, corruption and unsafe alcohol|What went wrong after alcohol was banned?|Alcohol vanished, so farms and cities had no crime to fight|Legal bars raised prices, so people stopped drinking|Police had less work, so many were let go
+Which names describe homemade illegal alcohol?|Moonshine, bathtub gin and hooch|What might someone call liquor made in secret at home?|Speakeasy, flapper and G-Man|Teapot, tonic water and near beer|Jazz juice, Model T and fad
+Why did "Noble Experiment" become "The Thirteen Years that Damaged America"?|It failed to stop drinking and led to more crime and corruption|Why did opinion on Prohibition turn sour?|It worked so well that the economy had nothing to sell|It lasted only a few months and confused people|It banned cars and radios along with alcohol
+Which were 1920s fads?|Flagpole sitting, dance marathons, mahjong and crossword puzzles|Which unusual crazes did people love?|Hula hoops, disco, video games and yo-yo diets|Drive-in movies, poodle skirts and TV dinners|Pet rocks, mood rings and streaking
+What were the two extremes of Al Capone's personality?|Generous to the poor, yet ruthless and violent|What two sides did Capone show?|Shy and quiet in public, yet a gifted poet|Honest in business, yet lazy at home|Strict about Prohibition, yet fond of police
+What problem came with adding sound to movies?|Some actors' voices didn't fit, and recording and theater equipment was costly and awkward|Why were "talkies" hard for studios?|Audiences refused to attend any movie with sound|Films had to be made without any actors moving or speaking|Sound was banned by the Volstead Act
+How did the refrigerator/freezer change lives?|Food stayed fresh longer, so less frequent shopping, less waste and new frozen foods|What did cold storage do for families?|People had to shop several times a day for ice|It cooked meals faster than a stove|It let families grow crops indoors all winter
+What impact did radio have?|It spread news, music, sports and ads nationwide and created a shared culture|How did broadcasting change the country?|It kept each region cut off with only local newspapers|It showed moving pictures in every home|It was used only by the military
+What route did Lindbergh fly?|New York to Paris|His famous flight went from where to where?|St. Louis to London|Paris to New York|New York to London
+Why was Lindbergh's flight so dangerous?|He flew alone over the ocean for about 33 hours, fighting sleep and bad weather|What made the 1927 crossing so risky?|He flew with a large crew in an overloaded passenger jet|He flew over enemy guns during World War I|He had to stop to refuel on icebergs
+Where in New York is Harlem?|Northern Manhattan|Harlem is a neighborhood in which area?|Southern Brooklyn|Lower Manhattan|Eastern Queens
+How did outcomes differ in Harlem and Greenwood?|Harlem's Black culture flourished; Greenwood was destroyed by a white mob|Which contrast between the two communities is correct?|Greenwood's culture flourished; Harlem was destroyed by a white mob|Both were rebuilt by the federal government after floods|Harlem lost its artists; Greenwood became the jazz capital of New York
+Which groups pushed boundaries in the 1920s?|Flappers, suffragists, jazz musicians and Harlem Renaissance artists|Who challenged the old rules?|Fundamentalists, isolationists and Prohibition agents|Only bankers, presidents and army generals|The Klan, who wanted women and minorities to gain rights
+Why did older Americans worry about the 1920s?|New music, dress, dancing, drinking and attitudes challenged traditional values|What bothered more traditional people?|Young people were too quiet and followed every old custom|There were no new inventions or entertainment|Everyone moved to farms and stopped buying things`.split("\n").map(l=>{const[q,a,q2,...w]=l.split("|");return{q,a,q2,w}});
+
+// name|another clue|another answer|false version
+let X={};`Warren G. Harding|He won in 1920 by promising calm|Ohio Republican whose administration became known for corruption|Quiet president who cleaned up scandals after taking over
+Calvin Coolidge|He said little and trusted business to lead|Vice president who became president in 1923|President whose officials caused the Teapot Dome scandal
+Henry Ford|His factory paid $5 a day and built the Model T|Carmaker who made automobiles affordable|Inventor of the very first automobile
+Charlie Chaplin|A bowler hat, cane and tiny mustache|Comic actor and filmmaker of the silent era|Famous jazz singer in the first talking movie
+Charles Lindbergh|Nicknamed "Lucky Lindy"|Pilot of the Spirit of St. Louis|First person to fly around the world
+Al Capone|"Scarface" who ran crime in the Windy City|Gang boss of the Prohibition era|Federal agent who raided speakeasies
+Langston Hughes|He wrote about Black dreams and daily life|Harlem writer known for his poetry|Harlem trumpet player who popularized jazz
+Louis Armstrong|"Satchmo" from New Orleans|Jazz musician known for trumpet solos and a gravelly voice|Harlem poet who wrote about dreams
+Alice Paul|She led the National Woman's Party|Activist who pushed for the 19th Amendment|Leader who fought to ban alcohol
+The Roaring Twenties|A loud name for a booming ten years|Label for the energetic decade after World War I|Nickname for the hard times after the 1929 crash
+The Jazz Age|Saxophones and the Charleston name this time|The 1920s, named for its music|A period when jazz was banned
+Return to Normalcy|Harding's 1920 slogan|A call for peace and ordinary life after wartime|Coolidge's plan to join the League of Nations
+The Harlem Renaissance|Hughes and jazz clubs were part of it|Black cultural movement of the 1920s|A rebuilding of Harlem after a fire
+The Noble Experiment|A high-minded name for going dry|Another name for the alcohol ban|Nickname for women voting
+Federal Highway Act|Paved the way, literally, for car trips|Law that funded roads linking states|Law that gave every family a car
+Teapot Dome|Wyoming oil and secret money|Bribery scandal over federal oil reserves|Coolidge scandal about illegal alcohol
+Kellogg-Briand Pact|A peace promise named for two diplomats|Treaty that outlawed war on paper|Treaty that created a world army
+The Indian Citizenship Act|Passed in 1924 for Native Americans|Law granting citizenship to Native Americans|Law that returned all tribal land
+Prohibition|It lasted from 1920 to 1933|The national alcohol ban|A ban on drinking that ended with the 18th Amendment
+The Volstead Act|It spelled out which drinks were illegal|Enforcement law for the 18th Amendment|Law that repealed the alcohol ban
+Consumer economy|Growth powered by shoppers|System driven by spending on goods and services|System where the government makes and hands out all goods
+Buy Now, Pay Later|Enjoy it today, owe for it tomorrow|Purchasing with credit|Saving the full price before buying
+installment|One slice of a bigger bill|A scheduled part-payment|The full price paid up front
+consumerism|Wanting the newest gadget|A culture of buying goods|The habit of saving instead of spending
+fad|Hot this month, forgotten next|A short-lived craze|A tradition that lasts for generations
+oil reserve|Teapot Dome was one|Stored or untapped petroleum|A factory that refines gasoline
+isolationism|Stay home, avoid foreign quarrels|Avoiding alliances and foreign conflicts|Building an empire overseas
+speakeasy|Talk quietly or the police will hear|Hidden saloon during Prohibition|Legal store that sold soft drinks
+G-Man|The "G" stands for government|A federal agent|A gangster who smuggled gin
+fundamentalist|Opposed teaching that clashed with scripture|Strict literal believer|Scientist who taught Darwin's theory
+evolution|Darwin's idea|Gradual change in species across generations|Belief that all species never change
+flapper|A rebel with a bob|Bold, modern young woman of the 1920s|Older woman who campaigned against dancing
+Ku Klux Klan|White robes and burning crosses|White supremacist terror group|Group that defended immigrants' rights
+The Spirit of St. Louis|It carried Lindy to Paris|The plane of the first solo nonstop Atlantic flight|The ship Lindbergh sailed home on
+The Tulsa Race Massacre|Greenwood, Oklahoma, 1921|Destruction of a thriving Black district by a white mob|A 1921 earthquake that leveled Greenwood`.split("\n").forEach(l=>{const[n,c,a,f]=l.split("|");X[n]={c,a,f}});
+`What 1925 trial was about teaching evolution?|The Scopes Trial|A Tennessee teacher was tried in which case?|The Capone Trial|The Teapot Dome Trial|The Tulsa Trial
+In what city was the Greenwood district?|Tulsa|Where was "Black Wall Street"?|Harlem|Chicago|St. Louis
+Which 1927 film made talking movies famous?|The Jazz Singer|What was the breakthrough "talkie"?|The Kid|Steamboat Willie|The Gold Rush
+What event in 1929 helped end the Roaring Twenties?|The stock market crash|What brought the boom to a halt?|The start of World War II|The end of Prohibition|The Tulsa Race Massacre
+Who became president when Harding died?|Calvin Coolidge|Harding was followed by whom?|Herbert Hoover|Woodrow Wilson|Henry Ford
+What crime sent Al Capone to prison?|Tax evasion|Capone was finally convicted of what?|Murder|Bootlegging|Bank robbery
+In what year did Lindbergh cross the Atlantic?|1927|The Spirit of St. Louis flew to Paris when?|1919|1924|1929
+Which war ended just before the 1920s?|World War I|The 1920s boom followed which conflict?|The Civil War|World War II|The Spanish-American War`.split("\n").forEach(l=>{const[q,a,q2,...w]=l.split("|");C.push({q,a,q2,w})});
+
+const S={history:{T,C,X,sec:[["People","p"],["Terms and vocabulary","era law econ misc"]]}};
+// name|definition|clue|group|another clue|another definition|false version
+const R={T:[],C:[],X:{},sec:[["Text structures","ts"],["Key reading terms","b"],["Author's purpose","ap"],["Signposts","s"]]};
+`Description|Gives details so the reader can picture a person, place, thing or idea|"For instance" and "characteristics include" point to it|ts|A paragraph lists what a red panda looks, sounds and feels like|Also called list structure; it paints a mental picture with details|Tells events in the order they happen
+Sequence|Puts events in time order or gives step-by-step directions|"First," "next" and "finally" point to it|ts|A recipe walks you through making pancakes|Organizes information chronologically|Explains why an event happened and what resulted
+Cause & Effect|Explains why something happened and what happened as a result|"Therefore" and "this led to" point to it|ts|Heavy rain made the river flood a town|Links reasons to their results|Presents a trouble and ways to fix it
+Problem & Solution|Presents a problem and one or more ways to solve it|"A solution" and "the problem is" point to it|ts|Litter fills a park, so the writer suggests more trash cans|Names a difficulty, then offers fixes|Shows how two things are alike and different
+Compare & Contrast|Shows similarities and differences between two or more things|"Similarly" and "on the other hand" point to it|ts|An article weighs how frogs and toads match and differ|Examines what is alike and what is not|Describes a single thing with sensory details
+Text Structure|How an author organizes information in nonfiction|Sequence and cause & effect are kinds of this|b|The blueprint or pattern a writer arranges ideas in|The organization of a text|Visuals and supports that enhance a text
+Text Features|Visuals and supports that enhance a text|Captions, sidebars and photographs are examples|b|They help you navigate a page and find information|Added elements that highlight important information|The pattern an author uses to organize ideas
+Central Idea|The most important point the author makes about a topic, as a full statement|It answers "What's it all about?"|b|The big message that the details all prove|The main idea, written as a complete sentence|The subject in just one or two words
+Author's Purpose|The author's reason for writing|Persuade, inform and entertain are examples|b|Ask yourself "Why did the writer make this?"|The writer's intent|The most important point about the topic
+Supporting Details|Facts, evidence and statistics that support the central idea|Also called key details|b|The smaller pieces that prove the big point|Specific proof that builds the main idea|The one big statement the whole text makes
+Topic|The big subject of a text, usually one or two words|"Sharks" or "recycling," for example|b|What the text is about, before saying anything about it|The subject, not a full sentence|A complete sentence giving the author's message
+Persuade|To convince someone to adopt a view or take action|An ad urging you to vote for a class president|ap|The writer wants to change your mind|To push the reader to agree or act|To give true facts without taking a side
+Inform|To teach or give true, factual information|An encyclopedia entry about volcanoes|ap|The writer wants you to learn facts about the real world|To share accurate information|To convince you to take action
+Explain|To clarify how a step-by-step process works or give how-to directions|A guide to setting up a tent|ap|The writer shows you how something is done|To make a process clear|To paint a picture using the five senses
+Describe|To paint a clear picture using sight, sound, smell and touch|"The salty air stung as gulls shrieked"|ap|The writer wants you to sense it as if you were there|To create sensory images|To give directions for a process
+Entertain|To provide story enjoyment, humor or amusement|A funny tale about a dog who thinks he is mayor|ap|The writer wants you to have fun|To amuse the reader|To prove a claim with evidence
+Contrasts & Contradictions|Something contradicts what you know or shows a sharp difference|You think, "Wait, that's the opposite of what I expected"|s|A signpost for surprising differences|A clash with what you believed or read earlier|The author uses someone else's exact words
+Numbers & Statistics|The author uses specific numbers and statistics|"72 percent of students" appears|s|A signpost made of data|Figures, amounts or percentages are given|A word you do not understand appears
+Quoted Words|The author chooses to quote someone else's words|A scientist's exact sentence appears in quotation marks|s|A signpost where another voice is brought in|Another person's exact words are used|A claim leaves no room for exceptions
+Absolute or Extreme Language|A statement leaves no room for interpretation or seems unreasonable|"Everyone always loves homework"|s|Watch for "never," "all" or "no one"|Wording that is total or exaggerated|The text gives exact percentages
+Word Gaps|The author uses a word or phrase you do not know|You stop because "photosynthesis" means nothing to you yet|s|A signpost for missing vocabulary|An unfamiliar term blocks your understanding|Two ideas sharply disagree`.split("\n").forEach(l=>{const[n,a,c,g,c2,a2,f]=l.split("|");R.T.push({n,a,c,g});R.X[n]={c:c2,a:a2,f}});
+`Which is NOT a text feature?|BIG 3|Pick the one that does not belong with text features.|Photograph|Caption|Sidebar
+What do text features do?|Support the central idea, add information and help readers navigate|Which statement about text features is true?|Replace the central idea so readers can skip the text|Only decorate the page|Tell the order in which events happen
+Can a text have more than one central idea?|Yes, a text can have two or more|Which statement about central ideas is true?|No, every text has exactly one|Only fiction can have more than one|Only if it has no supporting details
+Which formula builds a central idea statement?|Topic + Supporting Details = Central Idea|How do you put together a central idea?|Author's Purpose + Text Feature + Page Number|Title + Action Verb + Main Message|Plot + Setting + Theme
+An author presents both sides fairly and keeps essential evidence. What point of view is this?|Objective|Writing that favors neither side is called what?|Biased|Persuasive|First person
+Which signal words show Compare & Contrast?|Similarly, in the same way, on the other hand|A comparison would most likely use which words?|First, next, finally|As a result, therefore, this led to|For instance, to illustrate
+Which signal words show Problem & Solution?|Problem is, a reason for, a solution|A writer fixing an issue would likely use which words?|Similarly, on the other hand|First, next, after|Characteristics include, to illustrate
+Which signal words show Cause & Effect?|If...then, as a result, therefore|Which words link a reason to a result?|Similarly, in the same way|First, next, finally|For instance, characteristics include
+Which signal words show Sequence?|First, next, finally, after|Time order is usually marked by which words?|If...then, therefore|On the other hand, similarly|Problem is, a solution
+Which signal words show Description?|For instance, to illustrate, characteristics include|Which words introduce details about one thing?|This led to, as a result|Finally, after, next|On the other hand, in the same way`.split("\n").forEach(l=>{const[q,a,q2,...w]=l.split("|");R.C.push({q,a,q2,w})});
+S.reading=R;
+// MATH
+const M={T:[],C:[],X:{},G:[],sec:[["Vocabulary","v"],["Likelihood words","l"]]};
+`Outcome|One possible result of an experiment|Rolling a 4 is one|v|A single thing that can happen|One result|A group of all the results you want
+Event|A collection of one or more outcomes|"Rolling an even number"|v|The thing you are finding the chance of|A set of outcomes|The number of trials you run
+Favorable outcomes|The outcomes in the event you want|For "not green," the blue and red cars|v|The results that count as a success|Outcomes that match the event|All results that could happen
+Sample space|The set of all possible outcomes|Heads and tails, for one coin|v|The full list of what can happen|Every possible result|Only the results you want
+Experimental probability|Times the event happened divided by the number of trials|Found by actually spinning 100 times|v|A chance based on collected results|A ratio from real trials|Favorable outcomes divided by possible outcomes, with no trials
+Theoretical probability|Favorable outcomes divided by possible outcomes, when all are equally likely|Found by reasoning, without spinning|v|The chance you expect before any trial|A ratio from the possible outcomes|Times it happened divided by trials run
+Compound event|An event made of two or more events|Flipping a coin and rolling a cube|v|Two or more things happening together|A combination of events|An event with only one outcome
+Fundamental Counting Principle|Multiply the number of choices for each event|6 bracelets and 15 necklaces give 90|v|The shortcut for counting combinations|Multiply the options|Add the number of choices
+Tree diagram|A branching picture that lists all outcomes|Each choice splits into more lines|v|A drawing that organizes a sample space|A diagram of every combination|A bar graph of trial results
+Impossible|A probability of 0, or 0%|Snow in July in Florida|l|It can never happen|A 0 chance|A probability of 1
+Unlikely|A probability between 0 and 1/2|A 1/25 chance of being called on|l|It could happen but probably will not|Less than a 50% chance|A probability of exactly 1/2
+Equally likely to happen or not|A probability of 1/2, or 50%|Heads on a fair coin|l|Fifty-fifty|A 0.5 chance|A probability of 1
+Likely|A probability between 1/2 and 1|A bus that is on time 85% of the time|l|It will probably happen|More than a 50% chance|A probability of exactly 1
+Certain|A probability of 1, or 100%|Rolling less than 7 on a number cube|l|It must happen|A sure thing|A probability of 0.5`.split("\n").forEach(l=>{const[n,a,c,g,c2,a2,f]=l.split("|");M.T.push({n,a,c,g});M.X[n]={c:c2,a:a2,f}});
+// question|answer|how|wrong|wrong|wrong
+`Toy cars: 1 blue, 1 red, 5 green. How many possible outcomes?|7|Count every car: 1 + 1 + 5|3|5|2
+Toy cars: 1 blue, 1 red, 5 green. Favorable outcomes for "not green"?|Blue, red|Leave out all green cars|Green|Blue only|Red, green
+Toy cars: 1 blue, 1 red, 5 green. In how many ways can green occur?|5|There are 5 green cars|7|2|1
+Spinner 1,1,2,2,2,3,3,3: ways to spin an odd number?|5|Two 1s plus three 3s|3|2|8
+Spinner 1,1,2,2,2,3,3,3: ways to spin less than 3?|5|Two 1s plus three 2s|8|3|2
+Bus is on time with 85% chance. This is...|Likely|85% is above 50% but below 100%|Certain|Unlikely|Equally likely
+Rebounds: your team 7, other team 3. In 15 missed shots, expect yours to get...|10 or 11|7/10 of 15 = 10.5|7 or 8|4 or 5|12 or 13
+100 spins gave 1:20, 2:18, 3:22, 4:21, 5:19. What is the chance it landed on 2?|9/50|18/100 = 9/50|1/5|11/50|9/41
+Same spins (1:20, 2:18, 3:22, 4:21, 5:19). What is the chance it landed on an even number?|39%|18 + 21 = 39 out of 100|40%|61%|18%
+Same spins (1:20, 2:18, 3:22, 4:21, 5:19). What is the chance it did NOT land on 5?|81%|100 - 19 = 81|19%|80%|79%
+Same spins (1:20, 2:18, 3:22, 4:21, 5:19). What is the chance it landed on a number less than 3?|19/50|20 + 18 = 38 out of 100|3/5|31/50|1/5
+Those spins gave even 39%. Theoretical is 2/5. How do they compare?|Close: 39% vs 40%|2 of the 5 numbers are even, so 40%|Exactly equal|Far apart: 39% vs 60%|Experimental is higher
+Spinner 2,1,4,1,6,8,10,1 (2 of 8 parts blue). What is the chance of spinning blue?|1/4|2/8 = 1/4|1/2|1/8|3/8
+Spinner 2,1,4,1,6,8,10,1. What is the chance of spinning a 1?|3/8|Three of the eight parts are 1|1/8|3/5|5/8
+Spinner 2,1,4,1,6,8,10,1. What is the chance of spinning an even number?|5/8|2, 4, 6, 8 and 10|1/2|3/8|4/8
+The chance of picking a red grape is 2/9 and there are 8 red. Total grapes?|36|2/9 = 8/36|18|72|17
+The chance of Event A is 2/7. What is the chance Event A does NOT happen?|5/7|1 - 2/7|2/7|7/2|2/5
+6 DVD players, 8 TVs, 3 speaker brands. How many systems?|144|6 x 8 x 3|17|48|51
+Red, green, blue books. Pick 2 without replacing. What is the chance you picked the red and blue books?|1/3|Pairs: RG, RB, GB|1/9|2/3|1/6
+Flip 2 coins and roll a cube. What is the chance of two tails and an even number?|1/8|1/4 x 1/2|1/4|1/6|1/12
+Which compound event is between 50% and 80%?|Rain both days, with 90% and 75% chances|0.9 x 0.75 = 67.5%|Two coins both landing heads|Rolling two 6s|Rain both days, with 50% and 60% chances
+6 flasks: 2 water, 4 peroxide. Add yeast to 2. What is the chance at least one flask reacts?|14/15|1 minus the chance both are water (1/15)|2/3|4/15|8/9`.split("\n").forEach(l=>{const[q,a,why,...w]=l.split("|");M.C.push({q,q2:q,a,why,w})});
+const int=(a,b)=>a+(rnd()*(b-a+1)|0);
+const fr=(a,b)=>{let x=a,y=b;while(y)[x,y]=[y,x%y];return b==x?String(a/x):`${a/x}/${b/x}`};
+function four(q,right,cand,why){
+ right=String(right);
+ const w=[...new Set(cand.map(String))].filter(v=>v!==right).slice(0,3);
+ while(w.length<3){const v=right.includes("/")?fr(int(1,11),12):String(Math.max(1,+right+int(-6,6)));if(v!==right&&!w.includes(v))w.push(v)}
+ return{q,right,wrong:w,learn:[["How to solve it",why]]};
+}
+M.G=[
+()=>{const r=int(2,7),b=int(2,7),g=int(2,7),n=r+b+g;return four(`A bag has ${r} red, ${b} blue and ${g} green marbles. What is the chance of picking red?`,fr(r,n),[fr(r,n-r),fr(n-r,n),fr(1,3),fr(b,n)],`${r} red out of ${n} total`)},
+()=>{const b=int(5,12),a=int(1,b-1);return four(`The chance something happens is ${a}/${b}. What is the chance it does NOT happen?`,fr(b-a,b),[fr(a,b),fr(a,b-a),fr(1,b),fr(b-a,a)],`1 - ${a}/${b}`)},
+()=>{const a=int(3,7),b=int(2,6),c=int(2,5);return four(`${a} shirts, ${b} pants and ${c} hats. How many outfits?`,a*b*c,[a+b+c,a*b+c,a*b,a*b*c*2],`${a} x ${b} x ${c}`)},
+()=>{const[a,b]=[[2,9],[3,7],[2,5],[3,8]][int(0,3)],m=int(2,6),k=a*m;return four(`The chance of picking red is ${a}/${b}. There are ${k} red. How many in all?`,b*m,[k*b,k+b,k*a,b*m+k],`${a}/${b} = ${k}/${b*m}`)},
+()=>{const v=[int(8,20),int(8,20),int(8,20),int(8,20)],n=v[0]+v[1]+v[2]+v[3],e=v[1]+v[3];return four(`A spinner landed on 1: ${v[0]} times, 2: ${v[1]}, 3: ${v[2]}, 4: ${v[3]}. Based on these spins, what is the chance of an even number?`,fr(e,n),[fr(1,2),fr(n-e,n),fr(e,n-e),fr(v[1],n)],`${e} even spins out of ${n}`)},
+()=>{const t=[4,5,10][int(0,2)],a=int(1,t-1),m=t*int(3,8);return four(`A player made ${a} of ${t} shots. How many would you expect in ${m} shots?`,m/t*a,[m-m/t*a,a+m-t,m/t,a*t],`${a}/${t} of ${m}`)},
+()=>{const n=int(4,7);return four(`${n} different books. Pick 2 without replacing. What is the chance you get two certain books (like red and blue)?`,fr(2,n*(n-1)),[fr(1,n*n),fr(2,n),fr(1,n*(n-1)),fr(1,n)],`1 pair out of ${n*(n-1)/2} possible pairs`)},
+()=>{const c=int(2,3),[t,k]=[["an even number",3],["a 5",1],["a number greater than 2",4]][int(0,2)],d=2**c;return four(`Flip ${c} coins and roll a number cube. What is the chance of all heads and ${t}?`,fr(k,d*6),[fr(k,6),fr(1,d),fr(k,2*c*6),fr(k,d+6)],`1/${d} x ${k}/6`)},
+()=>{const w=int(2,3),h=int(3,5),n=w+h,all=n*(n-1)/2,no=w*(w-1)/2;return four(`${n} flasks: ${w} water, ${h} peroxide. Yeast goes in 2. What is the chance at least one flask reacts?`,fr(all-no,all),[fr(no,all),fr(h,n),fr(w,n),fr(h*(h-1)/2,all)],`1 minus the chance both are water (${fr(no,all)})`)}
+];
+S.math=M;
+// END MATH
+// text|structure or answer|why|kind (s=structure, p=purpose, i=central idea)
+`The old library was tiny. Ivy climbed its brick walls, the floors creaked, and the air smelled of dust and lemon polish.|Description|Sensory details about one place|s
+An octopus has three hearts and blue blood. Its soft body can squeeze through a gap the size of a coin.|Description|Features of one thing|s
+To plant a bean, fill a cup with soil. Then push the seed in. After that, add water and set the cup in the sun.|Sequence|Steps in order: then, after that|s
+The town began as a camp in 1850. A rail line arrived in 1872, and by 1900 it had become a city.|Sequence|Events in time order, told with dates|s
+The river rose six feet overnight. As a result, Main Street flooded and schools closed.|Cause & Effect|Something happened, and here is what it led to|s
+Many students skip breakfast. Because of this, they often feel tired and lose focus before lunch.|Cause & Effect|A reason and its result|s
+Lunch lines were so long that kids had no time to eat. The school added a second line, and now everyone gets a seat sooner.|Problem & Solution|A trouble, then a fix|s
+Plastic bags often end up in the ocean. One answer is to carry cloth bags. Another is for stores to charge for plastic ones.|Problem & Solution|A trouble with two possible fixes|s
+Both frogs and toads lay eggs in water. However, frogs have smooth, wet skin, while toads are dry and bumpy.|Compare & Contrast|Shows what is alike and different|s
+Email arrives in seconds. A mailed letter can take days, yet many people still find it more personal.|Compare & Contrast|Weighs two things against each other|s
+Our town needs a skate park. Kids deserve a safe place to ride, so tell the council to vote yes!|Persuade|It pushes you to act|p
+Mount Everest sits on the border of Nepal and China. It is about 29,000 feet tall.|Inform|It gives facts without taking a side|p
+My goldfish has decided he is a shark. He now hums scary music whenever I feed him.|Entertain|It is written to amuse|p
+Bees carry pollen between flowers. Many fruits depend on this. Without bees, farms would grow far less food.|Bees are important to our food supply|Every sentence supports this point|i
+Regular sleep helps memory. It also improves mood and helps the body fight illness.|Sleep benefits both mind and body|All the details are benefits of sleep|i`.split("\n").forEach((l,n)=>{const[t,a,why,k]=l.split("|");
+ const all={s:["Description","Sequence","Cause & Effect","Problem & Solution","Compare & Contrast"],p:["Persuade","Inform","Entertain","Explain"],i:["Bees","Sleep is the only way to improve memory","Farms grow many kinds of fruit","Illness changes a person's mood"]}[k];
+ let w=all.filter(v=>v!==a);
+ if(k=="i")w=a.startsWith("Bees")?["Bees are insects that fly","Farms grow many kinds of fruit","Flowers are full of pollen"]:["Memory is the only thing sleep helps","People get sick without medicine","Moods change during the day"];
+ const q=`${t}\n\n${{s:"Which text structure is this?",p:"What is the author's purpose?",i:"What is the central idea?"}[k]}`;
+ R.C.push({q,q2:q,a,why,w:[...w.slice(n%w.length),...w.slice(0,n%w.length)].slice(0,3),p:1});
+});
+const all=Object.values(S);
+S.all={T:all.flatMap(o=>o.T),C:all.flatMap(o=>o.C),X:Object.assign({},...all.map(o=>o.X)),G:M.G,sec:all.flatMap(o=>o.sec)};
+let G=[],cur="history",mode="solo";
+const use=k=>({T,C,X,G=[]}=S[k]);
+const app=document.getElementById("app"),$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+let rnd=Math.random,timer,ws,game;
+const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[rnd()*a.length|0];
+const MODES={mix:"Mix of everything",clue:"Name that clue",mean:"Real meaning",truth:"Find the true one",lie:"Spot the lie",big:"Big ideas",read:"Short passages (reading)"};
+const opts=o=>Object.entries(o).map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+
+function question(x,m){
+ if(x.call)return x();
+ if(x.q)return{q:pick([x.q,x.q2]),right:x.a,wrong:x.w,learn:x.why?[["How to solve it",x.why]]:[[x.q,x.a]]};
+ if(m=="mix")m=pick(["clue","mean","truth","lie"]);
+ const skip=x.n=="The Jazz Age"?"The Roaring Twenties":"The Jazz Age";
+ const near=mix(T.filter(t=>t!==x&&t.g==x.g&&t.n!==skip)).slice(0,3),e=X[x.n],ans=()=>pick([x.a,e.a]),line=(t,a)=>`${t.n}: ${a}`;
+ const learn=[x,...near].map(t=>[t.n,t.a]);
+ if(m=="clue")return{q:pick([x.c,e.c,x.a,e.a]),right:x.n,wrong:near.map(t=>t.n),learn};
+ if(m=="mean")return{q:pick([`What is true about ${x.n}?`,`How would you explain ${x.n}?`]),right:ans(),wrong:[e.f,near[0].a,X[near[1].n].a],learn};
+ if(m=="truth")return{q:"Which statement is true?",right:line(x,ans()),wrong:[line(x,e.f),line(near[0],near[1].a),line(near[2],near[0].a)],learn};
+ return{q:"Which statement is FALSE?",right:line(x,e.f),wrong:near.map(t=>line(t,pick([t.a,X[t.n].a]))),learn};
+}
+const pool=m=>m=="read"&&C.some(x=>x.p)?C.filter(x=>x.p):m=="big"||m=="read"?[...C,...G,...G,...G]:m=="mix"?[...T,...C,...G,...G,...G]:T;
+
+function guide(){
+ const sec=(h,l)=>`<h2>${h}</h2>`+l.map(([q,a])=>`<details class="box"><summary>${esc(q)}</summary>${esc(a)}</details>`).join("");
+ app.innerHTML=S[cur].sec.map(([h,g])=>sec(h,T.filter(t=>g.split(" ").includes(t.g)).map(t=>[t.n,`${t.a}. Also: ${t.c}. ${X[t.n].c}.`]))).join("")+sec("Concepts",C.map(c=>[c.q,c.a]));
+}
+function cards(){
+ let deck=mix([...T.map(t=>[t.n,t.a]),...C.map(c=>[c.q,c.a])]),back=0;
+ const draw=()=>{
+  if(!deck.length){app.innerHTML='<div class="box q">You knew every card.</div>';return}
+  app.innerHTML=`<p class="row">${deck.length} cards left. Tap to flip.</p><button class="flip">${esc(deck[0][back])}</button><div class="row"><button id="no">Still learning</button><button id="yes" class="on">I knew it</button></div>`;
+  app.querySelector(".flip").onclick=()=>{back^=1;draw()};
+  $("yes").onclick=()=>{deck.shift();back=0;draw()};
+  $("no").onclick=()=>{deck.splice(4,0,deck.shift());back=0;draw()};
+ };draw();
+}
+function show(Q,head,done){
+ window.wipe&&wipe();
+ const ch=mix([Q.right,...Q.wrong]);
+ app.innerHTML=`<p>${head}</p><div id="bar"></div><div class="box q">${esc(Q.q)}</div><div class="opts">${ch.map((c,k)=>`<button class="o${k}">${"▲◆●■"[k]} ${esc(c)}</button>`).join("")}</div><div id="after"></div>`;
+ const b=[...app.querySelectorAll(".opts button")];
+ let over=false;
+ const answer=k=>{
+  if(over)return;over=true;
+  b.forEach((x,n)=>{x.disabled=true;x.classList.add(ch[n]===Q.right?"right":"dim")});
+  const ok=ch[k]===Q.right;
+  $("after").innerHTML=`<div class="box"><p class="q">${ok?"Correct!":"Not this time."}</p><p>Answer: <b>${esc(Q.right)}</b></p><details ${ok?"":"open"}><summary>Learn it</summary>${Q.learn.map(([n,a])=>`<p><b>${esc(n)}</b>: ${esc(a)}</p>`).join("")}</details></div><div class="row"></div>`;
+  done(ok);
+ };
+ b.forEach((x,k)=>x.onclick=()=>answer(k));
+ return answer;
+}
+const setup=()=>`<select id="mode">${opts(MODES)}</select><select id="len">${opts({10:"10 questions",20:"20 questions",35:"35 questions"})}</select>`;
+
+function solo(){
+ app.innerHTML=`<div class="box q">Missed questions come back until you get them.<div class="row">${setup()}<button id="go" class="on">Start</button></div></div>`;
+ $("go").onclick=()=>{
+  const m=$("mode").value,list=mix(pool(m)).slice(0,+$("len").value),total=list.length;let got=0,tries=0;
+  const next=()=>{
+   if(!list.length){app.innerHTML=`<div class="box q">You mastered all ${total}. It took ${tries} answers.</div>`;return}
+   const x=list.shift();
+   show(question(x,m),`${list.length+1} left to master. ${got} mastered.`,ok=>{
+    tries++;if(ok)got++;else list.splice(3,0,x);
+    app.querySelector("#after .row").innerHTML='<button id="nx" class="on">Next</button>';
+    $("nx").onclick=next;
+   });
+  };next();
+ };
+}
+const board=p=>`<ol class="box">${[...p].sort((a,b)=>b.score-a.score).map((x,i)=>`<li><span>${["🥇","🥈","🥉"][i]||i+1+"."} ${esc(x.name)}</span><span>${x.score}</span></li>`).join("")}</ol>`;
+function multi(){
+ app.innerHTML=`<div class="box q">Race your friends on the same questions.<div class="row"><input id="name" maxlength="16" placeholder="Your name"><input id="code" maxlength="6" placeholder="Room code (blank = new)"><button id="join" class="on">Join room</button></div></div>`;
+ $("join").onclick=()=>{
+  const name=$("name").value.trim()||"Player";
+  const code=$("code").value.trim().toUpperCase()||Math.random().toString(36).slice(2,6).toUpperCase();
+  let players=[],playing=false;
+  app.innerHTML='<div class="box q">Connecting…</div>';
+  ws=new WebSocket(`${location.protocol=="https:"?"wss":"ws"}://${location.host}/room?code=${encodeURIComponent(code)}&name=${encodeURIComponent(name)}`);
+  ws.onclose=()=>{clearInterval(timer);app.innerHTML='<div class="box q">Disconnected. Tap Play friends to rejoin. Multiplayer only works on the deployed site.</div>'};
+  ws.onmessage=ev=>{
+   const d=JSON.parse(ev.data);
+   if(d.type=="start"){playing=true;return run(d)}
+   players=d.players;
+   if(playing){if($("live"))$("live").innerHTML=board(players);return}
+   const keep=["subj","mode","len"].map(i=>[i,$(i)&&$(i).value]);
+   app.innerHTML=`<div class="box q">Room code: <h2>${esc(code)}</h2>Friends open this site and type that code.</div>${board(players)}<div class="row">${d.host?`<select id="subj">${opts({history:"1920s history",reading:"Reading skills",math:"Math: probability",all:"All subjects"})}</select>`+setup()+'<button id="go" class="on">Start game</button>':"Waiting for the host to start."}</div>`;
+   if(d.host){$("subj").value=cur;keep.forEach(([i,v])=>{if(v)$(i).value=v})}
+   if(d.host)$("go").onclick=()=>ws.send(JSON.stringify({type:"start",subj:$("subj").value,mode:$("mode").value,len:+$("len").value,seed:Math.random()*1e9|0}));
+  };
+  function run(d){
+   clearInterval(timer);
+   use(d.subj);rnd=seeded(d.seed);
+   const qs=mix(pool(d.mode)).slice(0,d.len).map(x=>{const Q=question(x,d.mode);return{Q,s:rnd()*1e9|0}});
+   rnd=Math.random;
+   let i=-1,score=0,answer;const t0=Date.now();
+   ws.send(JSON.stringify({type:"score",score}));
+   timer=setInterval(()=>{
+    const lim={history:20000,reading:45000,math:60000,all:60000}[d.subj],slot=lim+10000,t=Date.now()-t0,n=t/slot|0,left=Math.max(0,1-(t%slot)/lim);
+    if(n>=qs.length){clearInterval(timer);playing=false;app.innerHTML=`<div class="box q">Final results</div>${board(players)}<div class="row"><button id="again">Back to start</button></div>`;$("again").onclick=()=>go("multi");return}
+    if(n!==i){
+     i=n;const start=t0+n*slot;
+     rnd=seeded(qs[n].s);
+     answer=show(qs[n].Q,`Question ${n+1} of ${qs.length}. Room ${esc(code)}.`,ok=>{
+      if(ok)score+=500+Math.max(0,Math.round(500*(1-(Date.now()-start)/lim)));
+      ws.send(JSON.stringify({type:"score",score}));
+      $("after").insertAdjacentHTML("beforeend",`<p class="row">Next question starts automatically.</p><div id="live">${board(players)}</div>`);
+     });
+     rnd=Math.random;
+    }
+    $("bar").style.width=left*100+"%";
+    if(!left)answer(-1);
+   },100);
+  }
+ };
+}
+const val=v=>{v=String(v).replace(/[\s,]/g,"");const m=v.match(/^(\d*\.?\d+)(?:\/(\d*\.?\d+))?(%?)$/);return m?m[1]/(m[2]||1)/(m[3]?100:1):NaN};
+const spinner=n=>`<svg width="200" viewBox="-105 -105 210 210">${n.map((v,i)=>{const p=(a,r)=>`${r*Math.cos(a)},${r*Math.sin(a)}`,a=i*Math.PI/4;return`<path d="M0,0L${p(a,100)}A100,100 0 0 1 ${p(a+Math.PI/4,100)}Z" fill="${["#c92a4b","#1864ab","#8f5b00","#22733a"][i%4]}" stroke="#fff"/><text x="${70*Math.cos(a+.39)}" y="${70*Math.sin(a+.39)+7}" fill="#fff" font-size="22" text-anchor="middle">${v}</text>`}).join("")}</svg>`;
+const bars=v=>`<svg width="300" viewBox="0 0 300 160">${v.map((h,i)=>`<rect x="${i*60+12}" y="${135-h*4}" width="36" height="${h*4}" fill="#1864ab"/><text x="${i*60+30}" y="${130-h*4}" text-anchor="middle">${h}</text><text x="${i*60+30}" y="155" text-anchor="middle">${i+1}</text>`).join("")}</svg>`;
+function test(){
+ window.wipe&&wipe();
+ const n=Array.from({length:8},()=>1+(Math.random()*4|0)),count=f=>n.filter(f).length;
+ const v=mix([[20,18,22,21,19],[24,16,20,25,15],[17,23,19,26,15]][Math.random()*3|0]);
+ const Q=(q,right,why)=>({q,right:String(right),why});
+ const parts=[
+  ["Part A: use the spinner",spinner(n),[Q("What is the chance of spinning a 2?",fr(count(x=>x==2),8),"2s out of 8 sections"),Q("What is the chance of spinning an even number?",fr(count(x=>x%2==0),8),"even sections out of 8"),Q("How many ways can you spin a number greater than 1?",count(x=>x>1),"count the 2s, 3s and 4s")]],
+  ["Part B: 100 spins (number spun along the bottom)",bars(v),[Q("Based on the graph, what is the chance of spinning a 2?",v[1]+"%",`${v[1]} out of 100`),Q("Based on the graph, what is the chance of NOT spinning a 5?",(100-v[4])+"%",`100 - ${v[4]}`),Q("Based on the graph, what is the chance of spinning less than 3?",(v[0]+v[1])+"%",`${v[0]} + ${v[1]}`)]],
+  ["Part C: word problems","",[...M.G.map(f=>{const q=f();return Q(q.q,q.right,q.learn[0][1])}),...mix(M.C).slice(0,6).map(c=>({q:c.a&&c.q,right:c.a,why:c.why,ch:/^[\d\/%. ]+$|^10 or 11$/.test(c.a)?0:mix([c.a,...c.w])}))]]];
+ const list=parts.flatMap(p=>p[2]);let k=0;
+ app.innerHTML=`<p>Work it out, then type a number, fraction, decimal or percent.</p>`+parts.map(([h,pic,qs])=>`<h2>${h}</h2>${pic?`<div class="box">${pic}</div>`:""}`+qs.map(q=>{const i=k++;return`<div class="box"><p><b>${i+1}.</b> ${esc(q.q)}</p>${q.ch?`<select class="ans"><option value="">Choose…</option>${q.ch.map(c=>`<option>${esc(c)}</option>`).join("")}</select>`:'<input class="ans" autocomplete="off">'}<p class="res"></p></div>`}).join("")).join("")+`<div class="row"><button id="hand" class="on">Hand in test</button></div>`;
+ $("hand").onclick=()=>{
+  let got=0;const res=app.querySelectorAll(".res");
+  app.querySelectorAll(".ans").forEach((el,i)=>{
+   const q=list[i],t=el.value.trim();
+   const ok=q.ch?t===q.right:q.right=="10 or 11"?[10,10.5,11].includes(val(t))||t==q.right:Math.abs(val(t)-val(q.right))<.005;
+   if(ok)got++;el.disabled=true;
+   res[i].textContent=(ok?"✅ Correct. ":"❌ Answer: "+q.right+". ")+q.why;
+  });
+  $("hand").outerHTML=`<div class="box q">Score: ${got} of ${list.length} (${Math.round(got/list.length*100)}%)</div><button id="new">New test</button>`;
+  $("new").onclick=()=>{test();scrollTo(0,0)};
+ };
+}
+const V={guide,cards,solo,multi,test};
+function go(m){
+ mode=m;use(cur);
+ clearInterval(timer);
+ if(ws){ws.onclose=null;ws.close();ws=null}
+ document.querySelectorAll("nav button").forEach(n=>n.classList.toggle("on",n.dataset.m==m));
+ V[m]();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.m));
+const subj=k=>{cur=k;document.querySelectorAll("[data-s]").forEach(n=>n.classList.toggle("on",n.dataset.s==k));go(mode)};
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>subj(b.dataset.s));
+subj("history");
+</script></body></html>
